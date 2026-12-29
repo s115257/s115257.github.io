@@ -7,77 +7,631 @@
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
 html, body {
-width: 100vw; height: 100vh; overflow: hidden;
-background: #0f172a;
+width: 100%; height: 100%; overflow: hidden;
+background: #1e293b;
 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
 color: #f8fafc;
 }
 canvas {
-display: block; width: 100vw; height: 100vh;
+position: fixed; inset: 0;
+display: block; width: 100%; height: 100%;
 image-rendering: pixelated; image-rendering: crisp-edges;
 touch-action: manipulation;
 }
 #errBanner {
 display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-background: rgba(225, 29, 72, 0.92); color: #fff; padding: 8px 16px;
+background: rgba(225, 29, 72, 0.95); color: #fff; padding: 8px 16px;
 border-radius: 10px; font-size: 13px; z-index: 9999; max-width: 90vw;
-box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+box-shadow: 0 4px 16px rgba(0,0,0,0.35);
 }
-/* 左上角標題 */
 .title-badge {
 position: fixed; top: 14px; left: 16px; z-index: 20;
 padding: 6px 12px; border-radius: 999px;
-background: rgba(255, 255, 255, 0.14);
+background: rgba(255, 255, 255, 0.16);
 backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-border: 1px solid rgba(255, 255, 255, 0.22);
+border: 1px solid rgba(255, 255, 255, 0.25);
 font-size: 14px; font-weight: 600; letter-spacing: 0.08em;
-color: rgba(255, 255, 255, 0.92);
 pointer-events: none;
 }
-/* 右上角懸浮按鈕 */
 .top-controls {
 position: fixed; top: 14px; right: 16px; z-index: 30;
 display: flex; gap: 8px;
 }
 .glass-btn {
 cursor: pointer; padding: 7px 14px; border-radius: 999px;
-background: rgba(255, 255, 255, 0.16);
+background: rgba(255, 255, 255, 0.18);
 backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-border: 1px solid rgba(255, 255, 255, 0.26);
+border: 1px solid rgba(255, 255, 255, 0.28);
 color: #f8fafc; font-size: 13px; font-weight: 500;
-transition: background 0.2s, transform 0.15s;
 }
-.glass-btn:hover { background: rgba(255, 255, 255, 0.28); }
-.glass-btn:active { transform: scale(0.95); }
-.glass-btn.active {
-background: rgba(255, 255, 255, 0.34);
-border-color: rgba(255, 255, 255, 0.55);
-}
-/* 高通透毛玻璃抽屜 */
+.glass-btn.active { background: rgba(255, 255, 255, 0.35); }
 .drawer {
 position: fixed; top: 58px; right: 16px; z-index: 25;
 width: min(320px, calc(100vw - 32px));
 padding: 14px 16px; border-radius: 18px;
-background: rgba(15, 23, 42, 0.34);
+background: rgba(15, 23, 42, 0.55);
 backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 border: 1px solid rgba(255, 255, 255, 0.22);
-box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
 color: #f1f5f9; font-size: 13px;
 opacity: 0; pointer-events: none;
 transform: translateY(-10px) scale(0.98);
-transition: opacity 0.22s ease, transform 0.22s ease;
+transition: opacity 0.2s ease, transform 0.2s ease;
 }
-.drawer.open {
-opacity: 1; pointer-events: auto;
-transform: translateY(0) scale(1);
-}
+.drawer.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
 .section { margin-bottom: 12px; }
 .section:last-child { margin-bottom: 0; }
-.label-row {
-display: flex; justify-content: space-between; align-items: center;
-margin-bottom: 6px; font-size: 12px; color: rgba(241, 245, 249, 0.85);
-}
+.label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip-btn {
-flex: 1 1 auto; min-width: 48px; cursor: pointer;
-padding: 6
+flex: 1 1 auto; min-width: 48px; cursor: pointer; padding: 6px 8px; border-radius: 10px;
+background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22);
+color: #f8fafc; font-size: 12px;
+}
+.chip-btn.active { background: rgba(255, 255, 255, 0.35); font-weight: 600; }
+input[type="range"] { width: 100%; accent-color: #fda4af; cursor: pointer; }
+input[type="time"] {
+background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28);
+border-radius: 8px; color: #fff; padding: 3px 6px; font-size: 12px;
+}
+.status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat-card {
+padding: 8px 10px; border-radius: 12px;
+background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.stat-label { font-size: 11px; opacity: 0.75; margin-bottom: 2px; }
+.stat-val { font-size: 14px; font-weight: 600; }
+.bar-bg { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; margin-top: 4px; }
+.bar-fill { height: 100%; width: 16%; border-radius: 999px; background: linear-gradient(90deg, #86efac, #fde047, #fda4af); }
+</style>
+</head>
+<body>
+<div id="errBanner"></div>
+<div class="title-badge">情緒觀察箱</div>
+
+<div class="top-controls">
+<button id="btnFunc" class="glass-btn" type="button">⚙️ 功能</button>
+<button id="btnStatus" class="glass-btn" type="button">📊 狀況</button>
+</div>
+
+<div id="drawerFunc" class="drawer">
+<div class="section">
+<div class="label-row"><span>💧 照顧互動</span></div>
+<div class="btn-row">
+<button id="btnWater" class="chip-btn" type="button">💧 喝水 (-10%)</button>
+<button id="btnSleepToggle" class="chip-btn" type="button">🌙 哄牠睡覺</button>
+</div>
+</div>
+<div class="section">
+<div class="label-row"><span>🎭 情緒指數 (emo)</span><span id="emoSliderText">16%</span></div>
+<input id="emoSlider" type="range" min="0" max="100" value="16" />
+</div>
+<div class="section">
+<div class="label-row"><span>🍂 季節</span></div>
+<div class="btn-row" id="seasonBtns">
+<button class="chip-btn" data-season="spring" type="button">春</button>
+<button class="chip-btn" data-season="summer" type="button">夏</button>
+<button class="chip-btn" data-season="autumn" type="button">秋</button>
+<button class="chip-btn active" data-season="winter" type="button">冬</button>
+</div>
+</div>
+<div class="section">
+<div class="label-row"><span>⏰ 時間控制</span><input id="timePicker" type="time" value="12:00" /></div>
+<input id="timeSlider" type="range" min="0" max="1439" value="720" />
+<div class="btn-row" style="margin-top: 6px;">
+<button class="chip-btn" data-time="390" type="button">清晨</button>
+<button class="chip-btn" data-time="720" type="button">白天</button>
+<button class="chip-btn" data-time="1050" type="button">黃昏</button>
+<button class="chip-btn" data-time="1380" type="button">深夜</button>
+<button class="chip-btn" id="btnNow" type="button">現在</button>
+</div>
+<div class="btn-row" style="margin-top: 6px;">
+<button id="btnFlowToggle" class="chip-btn active" type="button">⏱️ 時間流動：開（1秒=1分）</button>
+</div>
+</div>
+</div>
+
+<div id="drawerStatus" class="drawer">
+<div class="section">
+<div class="label-row"><span>情緒指數</span><span id="statEmoVal">16%</span></div>
+<div class="bar-bg"><div id="statEmoBar" class="bar-fill"></div></div>
+</div>
+<div class="status-grid">
+<div class="stat-card"><div class="stat-label">目前狀態</div><div id="statState" class="stat-val">😊 開心</div></div>
+<div class="stat-card"><div class="stat-label">目前季節</div><div id="statSeason" class="stat-val">❄️ 冬天</div></div>
+<div class="stat-card"><div class="stat-label">目前時間</div><div id="statTime" class="stat-val">12:00</div></div>
+<div class="stat-card"><div class="stat-label">目前作息</div><div id="statSleep" class="stat-val">👀 清醒中</div></div>
+</div>
+<div class="stat-card" style="margin-top: 8px;">
+<div class="stat-label">今日預計入睡</div>
+<div id="statBedtime" class="stat-val">22:30</div>
+</div>
+</div>
+
+<canvas id="scene"></canvas>
+
+<script>
+(function () {
+const errBanner = document.getElementById('errBanner');
+function showError(msg) {
+errBanner.textContent = '渲染錯誤：' + msg;
+errBanner.style.display = 'block';
+}
+window.addEventListener('error', (e) => showError(e.message || '未知錯誤'));
+window.addEventListener('unhandledrejection', (e) => showError(String(e.reason || 'Promise 錯誤')));
+
+const canvas = document.getElementById('scene');
+const ctx = canvas ? canvas.getContext('2d') : null;
+if (!ctx) {
+showError('無法取得 2D 畫布內容');
+return;
+}
+
+const btnFunc = document.getElementById('btnFunc');
+const btnStatus = document.getElementById('btnStatus');
+const drawerFunc = document.getElementById('drawerFunc');
+const drawerStatus = document.getElementById('drawerStatus');
+const btnWater = document.getElementById('btnWater');
+const btnSleepToggle = document.getElementById('btnSleepToggle');
+const emoSlider = document.getElementById('emoSlider');
+const emoSliderText = document.getElementById('emoSliderText');
+const timeSlider = document.getElementById('timeSlider');
+const timePicker = document.getElementById('timePicker');
+const btnNow = document.getElementById('btnNow');
+const btnFlowToggle = document.getElementById('btnFlowToggle');
+const seasonBtns = Array.from(document.querySelectorAll('#seasonBtns .chip-btn'));
+
+const statEmoVal = document.getElementById('statEmoVal');
+const statEmoBar = document.getElementById('statEmoBar');
+const statState = document.getElementById('statState');
+const statSeason = document.getElementById('statSeason');
+const statTime = document.getElementById('statTime');
+const statSleep = document.getElementById('statSleep');
+const statBedtime = document.getElementById('statBedtime');
+
+let width = 0, height = 0, dpr = 1;
+let islandOffsetY = 0, targetIslandOffsetY = 0;
+
+const state = {
+emo: 16,
+season: 'winter',
+timeMinutes: 720,
+autoFlow: true,
+sleeping: false,
+manualNap: false,
+napWakeMinute: null,
+bedtimeMinute: pickRandomBedtime(),
+lastTickMs: performance.now(),
+flowAccumMs: 0,
+moodAccumMs: 0,
+frame: 0
+};
+
+const creature = {
+x: 0, vx: 0.018, facing: 1, y: 0, vy: 0, grounded: true,
+rotation: 0, flipping: false, happyTimer: 0, jumpCooldown: 120,
+lastHitbox: { x: 0, y: 0, r: 40 }
+};
+
+const particles = [];
+const kaomojis = [];
+const HAPPY_KAOMOJI = ['(´▽`*)', '(*˙︶˙*)', '(◍•ᴗ•◍)', '(ˊᗜˋ*)', '(๑˃̵ᴗ˂̵)و', '(•‿•)'];
+const WAKE_KAOMOJI = ['(｡•̀ᴗ-)✧', '(*ˊᗜˋ*)', '(´つω⊂`)'];
+
+function pickRandomBedtime() {
+return (1260 + Math.floor(Math.random() * 226)) % 1440;
+}
+function formatTime(totalMin) {
+const m = ((Math.floor(totalMin) % 1440) + 1440) % 1440;
+return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+function getMoodKey() {
+if (state.emo >= 71) return 'storm';
+if (state.emo >= 31) return 'windy';
+return 'sunny';
+}
+
+function resize() {
+dpr = Math.min(window.devicePixelRatio || 1, 2);
+width = window.innerWidth || document.documentElement.clientWidth || 800;
+height = window.innerHeight || document.documentElement.clientHeight || 600;
+canvas.width = Math.max(1, Math.floor(width * dpr));
+canvas.height = Math.max(1, Math.floor(height * dpr));
+}
+window.addEventListener('resize', resize);
+resize();
+
+function setDrawer(which) {
+const funcOpen = which === 'func' && !drawerFunc.classList.contains('open');
+const statOpen = which === 'status' && !drawerStatus.classList.contains('open');
+drawerFunc.classList.toggle('open', funcOpen);
+drawerStatus.classList.toggle('open', statOpen);
+btnFunc.classList.toggle('active', funcOpen);
+btnStatus.classList.toggle('active', statOpen);
+targetIslandOffsetY = (funcOpen || statOpen) ? height * 0.14 : 0;
+}
+btnFunc.addEventListener('click', () => setDrawer('func'));
+btnStatus.addEventListener('click', () => setDrawer('status'));
+
+function spawnKaomoji(text, color) {
+kaomojis.push({
+text,
+color: color || 'rgba(255,255,255,0.88)',
+x: creature.lastHitbox.x + (Math.random() - 0.5) * 16,
+y: creature.lastHitbox.y - creature.lastHitbox.r * 1.15,
+vy: -0.55,
+life: 1,
+decay: 0.012
+});
+}
+
+function wakeUp(isAuto) {
+state.sleeping = false;
+state.manualNap = false;
+state.napWakeMinute = null;
+if (isAuto) spawnKaomoji(WAKE_KAOMOJI[Math.floor(Math.random() * WAKE_KAOMOJI.length)], '#fef9c3');
+}
+
+btnWater.addEventListener('click', () => {
+state.emo = Math.max(0, state.emo - 10);
+creature.happyTimer = 90;
+spawnKaomoji('(๑´ㅂ`๑)♡', '#e0f2fe');
+syncUI();
+});
+
+btnSleepToggle.addEventListener('click', () => {
+if (!state.sleeping) {
+state.sleeping = true;
+state.manualNap = true;
+state.napWakeMinute = (Math.floor(state.timeMinutes) + 30 + Math.floor(Math.random() * 136)) % 1440;
+creature.grounded = true; creature.y = 0; creature.vy = 0; creature.flipping = false; creature.rotation = 0;
+spawnKaomoji('(-ω-)zzZ', '#e2e8f0');
+} else {
+wakeUp(false);
+}
+syncUI();
+});
+
+emoSlider.addEventListener('input', (e) => {
+state.emo = Number(e.target.value);
+if (getMoodKey() !== 'sunny') { creature.flipping = false; creature.rotation = 0; }
+syncUI();
+});
+
+seasonBtns.forEach((btn) => {
+btn.addEventListener('click', () => {
+state.season = btn.dataset.season;
+seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
+syncUI();
+});
+});
+
+timeSlider.addEventListener('input', (e) => { state.timeMinutes = Number(e.target.value); syncUI(); });
+timePicker.addEventListener('change', (e) => {
+if (!e.target.value) return;
+const [hh, mm] = e.target.value.split(':').map(Number);
+if (!Number.isNaN(hh) && !Number.isNaN(mm)) { state.timeMinutes = hh * 60 + mm; syncUI(); }
+});
+document.querySelectorAll('[data-time]').forEach((btn) => {
+btn.addEventListener('click', () => { state.timeMinutes = Number(btn.dataset.time); syncUI(); });
+});
+btnNow.addEventListener('click', () => {
+const now = new Date();
+state.timeMinutes = now.getHours() * 60 + now.getMinutes();
+syncUI();
+});
+btnFlowToggle.addEventListener('click', () => {
+state.autoFlow = !state.autoFlow;
+btnFlowToggle.classList.toggle('active', state.autoFlow);
+btnFlowToggle.textContent = state.autoFlow ? '⏱️ 時間流動：開（1秒=1分）' : '⏸️ 時間流動：暫停';
+});
+
+canvas.addEventListener('pointerdown', (e) => {
+const rect = canvas.getBoundingClientRect();
+const dx = (e.clientX - rect.left) - creature.lastHitbox.x;
+const dy = (e.clientY - rect.top) - creature.lastHitbox.y;
+if (Math.hypot(dx, dy) <= creature.lastHitbox.r * 1.45) {
+creature.happyTimer = 120;
+state.emo = Math.max(0, state.emo - 2);
+spawnKaomoji(HAPPY_KAOMOJI[Math.floor(Math.random() * HAPPY_KAOMOJI.length)], 'rgba(255, 241, 242, 0.92)');
+syncUI();
+}
+});
+
+function syncUI() {
+const roundedEmo = Math.round(state.emo);
+emoSlider.value = roundedEmo;
+emoSliderText.textContent = `${roundedEmo}%`;
+statEmoVal.textContent = `${roundedEmo}%`;
+statEmoBar.style.width = `${roundedEmo}%`;
+
+const mood = getMoodKey();
+statState.textContent = mood === 'sunny' ? '😊 開心' : (mood === 'windy' ? '😐 小悶' : '😢 崩潰');
+const seasonNames = { spring: '🌸 春天', summer: '☀️ 夏天', autumn: '🍁 秋天', winter: '❄️ 冬天' };
+statSeason.textContent = seasonNames[state.season] || '冬天';
+
+const timeStr = formatTime(state.timeMinutes);
+statTime.textContent = timeStr;
+timeSlider.value = Math.floor(state.timeMinutes) % 1440;
+timePicker.value = timeStr;
+
+if (state.sleeping) {
+btnSleepToggle.textContent = '☀️ 叫醒牠';
+statSleep.textContent = state.manualNap && state.napWakeMinute !== null
+? `😴 小睡中（約 ${formatTime(state.napWakeMinute)} 醒）`
+: '😴 熟睡中';
+} else {
+btnSleepToggle.textContent = '🌙 哄牠睡覺';
+statSleep.textContent = '👀 清醒中';
+}
+statBedtime.textContent = formatTime(state.bedtimeMinute);
+}
+
+function updateSimulation(dtMs) {
+if (state.autoFlow) {
+state.flowAccumMs += dtMs;
+if (state.flowAccumMs >= 1000) {
+const mins = Math.floor(state.flowAccumMs / 1000);
+state.flowAccumMs -= mins * 1000;
+const prevMin = Math.floor(state.timeMinutes);
+state.timeMinutes = (state.timeMinutes + mins) % 1440;
+const currMin = Math.floor(state.timeMinutes);
+
+if (state.sleeping && state.manualNap && state.napWakeMinute !== null) {
+if (currMin === state.napWakeMinute || (prevMin < state.napWakeMinute && currMin > state.napWakeMinute)) wakeUp(true);
+}
+if (!state.sleeping && currMin === state.bedtimeMinute) {
+state.sleeping = true; state.manualNap = false; state.napWakeMinute = null;
+}
+if (state.sleeping && !state.manualNap && currMin === 435) {
+wakeUp(true); state.bedtimeMinute = pickRandomBedtime();
+}
+syncUI();
+}
+}
+state.moodAccumMs += dtMs;
+if (state.moodAccumMs >= 2400) {
+state.moodAccumMs = 0;
+const hour = state.timeMinutes / 60;
+const isNight = hour >= 19 || hour < 6;
+if (state.sleeping) {
+state.emo = Math.max(0, state.emo - (Math.random() < 0.8 ? 1.5 : -0.5));
+} else {
+let delta = 0;
+if (state.season === 'winter') {
+delta = !isNight ? (Math.random() < 0.5 ? 0.5 : -0.5) : (Math.random() - 0.38) * 3.2;
+} else if (state.season === 'autumn') {
+delta = (Math.random() - 0.44) * 1.4;
+} else {
+delta = Math.random() < 0.5 ? 0.6 : -0.6;
+}
+state.emo = Math.max(0, Math.min(100, state.emo + delta));
+}
+syncUI();
+}
+}
+
+function getSkyColors() {
+const h = (state.timeMinutes % 1440) / 60;
+if (h >= 5 && h < 8) return ['#1e3a5f', '#f4a261'];
+if (h >= 8 && h < 16.5) {
+if (state.season === 'winter') return ['#334155', '#94a3b8'];
+if (state.season === 'autumn') return ['#475569', '#fdba74'];
+return ['#38bdf8', '#e0f2fe'];
+}
+if (h >= 16.5 && h < 19) return ['#312e81', '#fb7185'];
+return ['#0b1120', '#1e293b'];
+}
+
+function drawBackground() {
+const [topCol, botCol] = getSkyColors();
+const grad = ctx.createLinearGradient(0, 0, 0, height);
+grad.addColorStop(0, topCol);
+grad.addColorStop(1, botCol);
+ctx.fillStyle = grad;
+ctx.fillRect(0, 0, width, height);
+
+const h = (state.timeMinutes % 1440) / 60;
+if (h < 6 || h >= 19) {
+ctx.fillStyle = 'rgba(255,255,255,0.65)';
+for (let i = 0; i < 24; i++) {
+const sx = ((i * 197.3) % 100) / 100 * width;
+const sy = ((i * 89.7) % 60) / 100 * height;
+ctx.globalAlpha = 0.35 + 0.35 * Math.sin(state.frame * 0.03 + i);
+ctx.fillRect(Math.floor(sx), Math.floor(sy), 2, 2);
+}
+ctx.globalAlpha = 1;
+}
+}
+
+function drawParticles() {
+if (state.season === 'winter' && particles.length < 48 && Math.random() < 0.35) {
+particles.push({ type: 'snow', x: Math.random() * width, y: -6, vx: -0.4 - Math.random() * 0.5, vy: 0.7 + Math.random() * 0.9, size: Math.random() < 0.5 ? 2 : 3 });
+} else if (state.season === 'autumn' && particles.length < 22 && Math.random() < 0.12) {
+particles.push({ type: 'leaf', x: Math.random() * width, y: -8, vx: 0.3 + Math.random() * 0.6, vy: 0.6 + Math.random() * 0.5, size: 4 });
+}
+for (let i = particles.length - 1; i >= 0; i--) {
+const p = particles[i];
+p.x += p.vx; p.y += p.vy;
+ctx.fillStyle = p.type === 'snow' ? 'rgba(255,255,255,0.78)' : 'rgba(251,146,60,0.8)';
+ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.type === 'snow' ? p.size : p.size - 1);
+if (p.y > height + 10 || p.x < -10 || p.x > width + 10) particles.splice(i, 1);
+}
+}
+
+function drawIsland(cx, cy, px) {
+const islandW = 34 * px;
+const grassCol = state.season === 'winter' ? '#e2e8f0' : state.season === 'autumn' ? '#d97706' : state.season === 'spring' ? '#86efac' : '#4ade80';
+const grassShadow = state.season === 'winter' ? '#cbd5e1' : state.season === 'autumn' ? '#b45309' : state.season === 'spring' ? '#4ade80' : '#22c55e';
+
+ctx.fillStyle = 'rgba(0,0,0,0.18)';
+ctx.fillRect(Math.floor(cx - islandW * 0.42), Math.floor(cy + 14 * px), Math.floor(islandW * 0.84), Math.floor(2 * px));
+ctx.fillStyle = '#78350f';
+ctx.fillRect(Math.floor(cx - 15 * px), Math.floor(cy + 2 * px), 30 * px, 6 * px);
+ctx.fillStyle = '#5c280b';
+ctx.fillRect(Math.floor(cx - 11 * px), Math.floor(cy + 8 * px), 22 * px, 4 * px);
+ctx.fillRect(Math.floor(cx - 6 * px), Math.floor(cy + 12 * px), 12 * px, 2 * px);
+ctx.fillStyle = grassCol;
+ctx.fillRect(Math.floor(cx - 17 * px), Math.floor(cy - 2 * px), 34 * px, 4 * px);
+ctx.fillStyle = grassShadow;
+ctx.fillRect(Math.floor(cx - 17 * px), Math.floor(cy + 2 * px), 34 * px, 2 * px);
+
+const hx = Math.floor(cx + 8 * px), hy = Math.floor(cy - 12 * px);
+ctx.fillStyle = '#94a3b8'; ctx.fillRect(hx, hy + 4 * px, 8 * px, 6 * px);
+ctx.fillStyle = '#475569'; ctx.fillRect(hx - 1 * px, hy + 2 * px, 10 * px, 2 * px); ctx.fillRect(hx + 1 * px, hy, 6 * px, 2 * px);
+ctx.fillStyle = '#0f172a'; ctx.fillRect(hx + 3 * px, hy + 6 * px, 2 * px, 4 * px);
+}
+
+function updateAndDrawCreature(cx, groundY, px) {
+const mood = getMoodKey();
+if (creature.happyTimer > 0) creature.happyTimer--;
+
+if (!state.sleeping) {
+const speed = mood === 'sunny' ? 0.0085 : (mood === 'windy' ? 0.0038 : 0.0018);
+creature.x += creature.vx * (speed / 0.0085);
+if (creature.x > 0.36) { creature.x = 0.36; creature.vx = -Math.abs(creature.vx); creature.facing = -1; }
+if (creature.x < -0.52) { creature.x = -0.52; creature.vx = Math.abs(creature.vx); creature.facing = 1; }
+
+if (mood === 'sunny' && creature.grounded) {
+creature.jumpCooldown--;
+if (creature.jumpCooldown <= 0) {
+creature.vy = 1.65; creature.grounded = false;
+creature.flipping = Math.random() < 0.45; creature.rotation = 0;
+creature.jumpCooldown = 140 + Math.floor(Math.random() * 140);
+}
+}
+}
+
+if (!creature.grounded) {
+creature.y += creature.vy; creature.vy -= 0.045;
+if (creature.flipping) creature.rotation += 0.14 * creature.facing;
+if (creature.y <= 0) { creature.y = 0; creature.vy = 0; creature.grounded = true; creature.flipping = false; creature.rotation = 0; }
+}
+
+const bob = state.sleeping ? Math.sin(state.frame * 0.03) * 0.3 : Math.sin(state.frame * (mood === 'windy' ? 0.035 : 0.06)) * 0.45;
+const shiverX = (!state.sleeping && mood === 'storm') ? Math.sin(state.frame * 0.32) * 0.14 : 0;
+const posX = cx + creature.x * (22 * px) + shiverX * px;
+const posY = groundY - creature.y * px + bob * px;
+creature.lastHitbox = { x: posX, y: posY - 6 * px, r: 8 * px };
+
+let bodyMain = '#f9a8d4', bodyShadow = '#f472b6', earCol = '#fbcfe8', blushCol = '#fb7185';
+if (mood === 'windy') { bodyMain = '#d8b4fe'; bodyShadow = '#c084fc'; earCol = '#e9d5ff'; blushCol = '#e879f9'; }
+else if (mood === 'storm') { bodyMain = '#fecdd3'; bodyShadow = '#fda4af'; earCol = '#ffe4e6'; blushCol = '#f472b6'; }
+
+ctx.save();
+ctx.translate(Math.round(posX), Math.round(posY - 5 * px));
+if (creature.rotation !== 0) ctx.rotate(creature.rotation);
+
+ctx.fillStyle = '#fb923c';
+ctx.fillRect(-3 * px, 4 * px, 2 * px, 1 * px);
+ctx.fillRect(1 * px, 4 * px, 2 * px, 1 * px);
+
+ctx.fillStyle = bodyMain;
+ctx.fillRect(-5 * px, -4 * px, 10 * px, 8 * px);
+ctx.fillRect(-6 * px, -2 * px, 12 * px, 5 * px);
+ctx.fillStyle = bodyShadow;
+ctx.fillRect(-5 * px, 3 * px, 10 * px, 1 * px);
+
+ctx.fillStyle = earCol;
+ctx.fillRect(-4 * px, -7 * px, 2 * px, 3 * px);
+ctx.fillRect(2 * px, -7 * px, 2 * px, 3 * px);
+
+ctx.fillStyle = blushCol;
+ctx.globalAlpha = 0.55;
+ctx.fillRect(-5 * px, 0 * px, 2 * px, 1 * px);
+ctx.fillRect(3 * px, 0 * px, 2 * px, 1 * px);
+ctx.globalAlpha = 1;
+
+const eyeY = -2 * px, leftEyeX = -3 * px, rightEyeX = 1 * px, mouthY = 1 * px;
+const isTempHappy = creature.happyTimer > 0 && !state.sleeping;
+
+if (state.sleeping) {
+ctx.fillStyle = '#1e293b';
+ctx.fillRect(leftEyeX, eyeY + 1 * px, 2 * px, 1 * px);
+ctx.fillRect(rightEyeX, eyeY + 1 * px, 2 * px, 1 * px);
+ctx.fillRect(-1 * px, mouthY, 2 * px, 1 * px);
+} else if (isTempHappy || mood === 'sunny') {
+ctx.fillStyle = '#0f172a';
+ctx.fillRect(leftEyeX, eyeY, 2 * px, 2 * px);
+ctx.fillRect(rightEyeX, eyeY, 2 * px, 2 * px);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(leftEyeX, eyeY, 1 * px, 1 * px);
+ctx.fillRect(rightEyeX, eyeY, 1 * px, 1 * px);
+ctx.fillStyle = '#334155';
+ctx.fillRect(-1 * px, mouthY, 2 * px, 1 * px);
+} else if (mood === 'windy') {
+ctx.fillStyle = '#0f172a';
+ctx.fillRect(leftEyeX, eyeY, 2 * px, 2 * px);
+ctx.fillRect(rightEyeX, eyeY, 2 * px, 2 * px);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(leftEyeX, eyeY, 1 * px, 1 * px);
+ctx.fillRect(rightEyeX, eyeY, 1 * px, 1 * px);
+ctx.fillStyle = '#334155';
+ctx.fillRect(-1 * px, mouthY - 0.3 * px, 2 * px, 1 * px);
+ctx.fillRect(-2 * px, mouthY + 0.5 * px, 1 * px, 1 * px);
+ctx.fillRect(1 * px, mouthY + 0.5 * px, 1 * px, 1 * px);
+} else {
+ctx.fillStyle = '#0f172a';
+ctx.fillRect(leftEyeX, eyeY, 2 * px, 2 * px);
+ctx.fillRect(rightEyeX, eyeY, 2 * px, 2 * px);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(leftEyeX, eyeY, 1 * px, 1 * px);
+ctx.fillRect(rightEyeX, eyeY, 1 * px, 1 * px);
+ctx.fillStyle = '#7dd3fc';
+ctx.fillRect(leftEyeX, eyeY + 2 * px, 2 * px, 1 * px);
+ctx.fillRect(rightEyeX, eyeY + 2 * px, 2 * px, 1 * px);
+const tearDrop = Math.floor((state.frame * 0.12) % 3);
+ctx.fillRect(leftEyeX, eyeY + (2 + tearDrop) * px, 1 * px, 1 * px);
+ctx.fillRect(rightEyeX + 1 * px, eyeY + (2 + ((tearDrop + 1) % 3)) * px, 1 * px, 1 * px);
+const sobQuiver = Math.sin(state.frame * 0.25) > 0.72 ? -0.45 * px : 0;
+ctx.fillStyle = '#334155';
+ctx.fillRect(-1 * px, mouthY - 0.3 * px + sobQuiver, 2 * px, 1 * px);
+ctx.fillRect(-2 * px, mouthY + 0.5 * px + sobQuiver, 1 * px, 1 * px);
+ctx.fillRect(1 * px, mouthY + 0.5 * px + sobQuiver, 1 * px, 1 * px);
+}
+ctx.restore();
+}
+
+function drawKaomojis() {
+ctx.save();
+ctx.font = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+ctx.textAlign = 'center';
+for (let i = kaomojis.length - 1; i >= 0; i--) {
+const k = kaomojis[i];
+k.y += k.vy; k.life -= k.decay;
+if (k.life <= 0) { kaomojis.splice(i, 1); continue; }
+ctx.globalAlpha = Math.max(0, k.life * 0.85);
+ctx.fillStyle = k.color;
+ctx.fillText(k.text, k.x, k.y);
+}
+ctx.restore();
+}
+
+function loop(now) {
+try {
+const dtMs = Math.min(200, Math.max(0, now - state.lastTickMs));
+state.lastTickMs = now;
+state.frame++;
+if (width === 0 || height === 0) resize();
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+updateSimulation(dtMs);
+islandOffsetY += (targetIslandOffsetY - islandOffsetY) * 0.12;
+drawBackground();
+drawParticles();
+const px = Math.max(4, Math.min(8, Math.floor(Math.min(width, height) / 72)));
+const cx = width * 0.5;
+const cy = height * 0.58 + islandOffsetY;
+drawIsland(cx, cy, px);
+updateAndDrawCreature(cx, cy - 2 * px, px);
+drawKaomojis();
+} catch (err) {
+showError(err && err.message ? err.message : String(err));
+}
+requestAnimationFrame(loop);
+}
+
+syncUI();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
